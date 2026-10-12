@@ -1,0 +1,34 @@
+<view class="page home-page">
+  <view class="brand-row">
+    <view class="brand-dot"></view>
+    <view>末日生存终端 <text class="brand-en">SURVIVAL TERMINAL</text></view>
+    <button class="music-toggle" bindtap="onToggleMusic">{{musicEnabled ? "音乐 开" : "音乐 关"}}</button>
+  </view>
+
+  <view class="hero">
+    <view class="eyebrow">紧急记录 <text class="mono">/ EMERGENCY LOG</text></view>
+    <view class="signal"><view class="signal-dot"></view>信号中断 <text class="mono">SIGNAL LOST</text></view>
+    <view class="kicker">如果末日今晚开始 <text class="mono">EMERGENCY SCENARIO</text></view>
+    <view class="title">你能活过</view>
+    <view class="anchor">第几天<text>?</text></view>
+    <view class="intro">15 天，15 个选择。没有标准答案，只有你的生存方式。</view>
+  </view>
+
+  <view class="brief">
+    <view class="brief-title">生存简报 <text class="mono">SYSTEM BRIEF</text></view>
+    <view class="brief-items">
+      <view><text>通讯</text><text>中断</text></view>
+      <view><text>物资</text><text>有限</text></view>
+      <view><text>目标</text><text>撑过 15 天</text></view>
+    </view>
+  </view>
+
+  <view class="stats">
+    <view><text>{{questionCount}}</text> 天</view>
+    <view><text>{{endingCount}}</text> 结局</view>
+    <view><text>{{hiddenEndingCount}}</text> 彩蛋</view>
+  </view>
+  <view class="duration">{{endingCount}} 种结局 · {{hiddenEndingCount}} 个隐藏彩蛋 · 约 2 分钟</view>
+  <button class="primary-button start-button" bindtap="onStart">{{resumeLabel}} <text>↗</text></button>
+  <view class="footnote">离线体验 · 结果只保存在此设备</view>
+</view>

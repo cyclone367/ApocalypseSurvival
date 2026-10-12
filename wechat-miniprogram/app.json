@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/game/game",
+    "pages/result/result"
+  ],
+  "window": {
+    "navigationBarTitleText": "末日来了，你能撑到第几天？",
+    "navigationBarBackgroundColor": "#111412",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#111412",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "permission": {
+    "scope.writePhotosAlbum": {
+      "desc": "用于保存你的末日生存结果卡片"
+    }
+  },
+  "sitemapLocation": "sitemap.json"
+}

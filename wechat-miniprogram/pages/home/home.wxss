@@ -1,0 +1,154 @@
+.home-page {
+  min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.hero {
+  padding-top: 68rpx;
+}
+
+.eyebrow {
+  margin-bottom: 34rpx;
+  color: #d2aa75;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+}
+
+.signal {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 28rpx;
+  color: #e0ded3;
+  font-size: 26rpx;
+}
+
+.signal-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #c66f5c;
+}
+
+.kicker {
+  margin-left: 4rpx;
+  color: #b2b1a5;
+  font-size: 26rpx;
+}
+
+.kicker .mono {
+  margin-left: 8rpx;
+  font-size: 16rpx;
+}
+
+.title {
+  margin-top: 20rpx;
+  font-size: 76rpx;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.anchor {
+  margin-left: 24rpx;
+  color: #d2aa75;
+  font-size: 142rpx;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -8rpx;
+  white-space: nowrap;
+}
+
+.anchor text {
+  margin-left: 8rpx;
+  font-size: .74em;
+}
+
+.intro {
+  max-width: 640rpx;
+  margin-top: 28rpx;
+  color: #b0b2a5;
+  font-size: 31rpx;
+  line-height: 1.7;
+}
+
+.brief {
+  margin-top: 34rpx;
+  padding: 22rpx 0;
+  border-top: 1rpx solid #343a32;
+  border-bottom: 1rpx solid #343a32;
+}
+
+.brief-title {
+  color: #c8c5b8;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.brief-title .mono {
+  margin-left: 10rpx;
+}
+
+.brief-items {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18rpx;
+}
+
+.brief-items view {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.brief-items text:first-child {
+  color: #858a7d;
+  font-size: 22rpx;
+}
+
+.brief-items text:last-child {
+  color: #deddd3;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  padding: 26rpx 0 16rpx;
+  color: #858a7d;
+  font-family: monospace;
+  font-size: 21rpx;
+}
+
+.stats text {
+  color: #e3e1d8;
+  font-size: 34rpx;
+}
+
+.duration {
+  margin: 0 0 18rpx;
+  color: #858a7d;
+  text-align: center;
+  font-size: 22rpx;
+}
+
+.start-button {
+  flex: 0 0 auto;
+}
+
+.footnote {
+  margin-top: 18rpx;
+  color: #858a7d;
+  text-align: center;
+  font-size: 20rpx;
+}
+
+@media (max-height: 740px) {
+  .hero { padding-top: 30rpx; }
+  .eyebrow { margin-bottom: 20rpx; }
+  .signal { margin-bottom: 16rpx; }
+  .title { margin-top: 12rpx; }
+  .intro { margin-top: 16rpx; }
+  .brief { margin-top: 20rpx; padding: 14rpx 0; }
+  .brief-items { margin-top: 10rpx; }
+  .stats { padding-top: 16rpx; }
+}

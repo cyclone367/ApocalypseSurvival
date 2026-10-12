@@ -1,0 +1,37 @@
+<view class="page result-page">
+  <view class="brand-row">
+    <view class="brand-dot"></view>
+    <view>最终报告 <text class="brand-en">FINAL REPORT</text></view>
+    <view class="day-tag">第 {{days}} 天</view>
+  </view>
+
+  <view class="result-heading">
+    <view class="ending-type">{{endingNumber}}</view>
+    <view class="ending-title">{{endingTitle}}</view>
+    <view class="ending-category">{{endingCategory}}</view>
+    <view class="survival-days">生存天数：<text>{{days}}</text> / 15</view>
+  </view>
+
+  <view class="ending-copy card">{{endingCopy}}</view>
+
+  <view class="attribute-panel card">
+    <view class="panel-title">四维记录 <text class="mono">SURVIVAL PROFILE</text></view>
+    <view wx:for="{{attributes}}" wx:key="key" class="attribute-row">
+      <view class="attribute-label"><text>{{item.label}}</text><text>{{item.value}}</text></view>
+      <view class="attribute-track"><view style="width: {{item.value / 45 * 100}}%;"></view></view>
+    </view>
+  </view>
+
+  <view class="system-note">
+    <view class="note-mark">⌁</view>
+    <view><view class="note-title">系统评价</view>{{evaluation}}</view>
+  </view>
+
+  <view class="result-actions">
+    <button class="primary-button" bindtap="onGenerateCard" loading="{{drawingCard}}" disabled="{{drawingCard}}">生成分享卡片 <text>↗</text></button>
+    <button class="secondary-button" open-type="share">分享给好友 <text>↗</text></button>
+    <button class="restart-button" bindtap="onRestart">重新开始 <text>↻</text></button>
+  </view>
+
+  <canvas wx:if="{{drawingCard}}" type="2d" id="resultCard" canvas-id="resultCard" class="result-canvas" width="750" height="1000"></canvas>
+</view>

@@ -1,0 +1,163 @@
+.result-page {
+  padding-top: calc(env(safe-area-inset-top) + 24rpx);
+}
+
+.day-tag {
+  margin-left: auto;
+  padding: 8rpx 12rpx;
+  border: 1rpx solid #394137;
+  color: #858a7d;
+  font-family: monospace;
+  font-size: 20rpx;
+}
+
+.result-heading {
+  margin: 42rpx 0 20rpx;
+}
+
+.ending-type {
+  margin-bottom: 8rpx;
+  color: #d2aa75;
+  font-family: monospace;
+  font-size: 23rpx;
+}
+
+.ending-title {
+  color: #e3e1d8;
+  font-size: 58rpx;
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+.ending-category {
+  margin-top: 4rpx;
+  color: #858a7d;
+  font-size: 25rpx;
+}
+
+.survival-days {
+  margin-top: 20rpx;
+  color: #b8baaf;
+  font-size: 29rpx;
+}
+
+.survival-days text {
+  color: #fff;
+  font-size: 48rpx;
+  font-weight: 700;
+}
+
+.ending-copy {
+  padding: 20rpx;
+  border-left: 4rpx solid #c3aa76;
+  color: #d2d2c8;
+  font-size: 28rpx;
+  line-height: 1.65;
+}
+
+.attribute-panel {
+  margin-top: 20rpx;
+  padding: 20rpx;
+}
+
+.panel-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.attribute-row + .attribute-row {
+  margin-top: 14rpx;
+}
+
+.attribute-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6rpx;
+  color: #b0b2a5;
+  font-size: 24rpx;
+}
+
+.attribute-label text:last-child {
+  color: #e3e1d8;
+  font-family: monospace;
+}
+
+.attribute-track {
+  height: 7rpx;
+  background: #343a32;
+}
+
+.attribute-track view {
+  height: 100%;
+  background: #c3aa76;
+}
+
+.attribute-row:nth-child(3) .attribute-track view {
+  background: #83aaa0;
+}
+
+.attribute-row:nth-child(5) .attribute-track view {
+  background: #c66f5c;
+}
+
+.system-note {
+  display: flex;
+  gap: 16rpx;
+  margin: 20rpx 0;
+  color: #c2c3b9;
+  font-size: 25rpx;
+  line-height: 1.6;
+}
+
+.note-mark {
+  color: #c79b61;
+  font-size: 34rpx;
+}
+
+.note-title {
+  margin-bottom: 4rpx;
+  color: #d2aa75;
+  font-family: monospace;
+  font-size: 21rpx;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-top: 8rpx;
+}
+
+.result-actions .primary-button {
+  min-height: 100rpx;
+}
+
+.restart-button {
+  min-height: 72rpx;
+  color: #858a7d;
+  background: transparent;
+  font-size: 25rpx;
+}
+
+.result-canvas {
+  position: fixed;
+  left: -200vw;
+  top: 0;
+  width: 200vw;
+  height: calc(200vw * 4 / 3);
+}
+
+@media (max-height: 760px) {
+  .result-heading { margin: 24rpx 0 14rpx; }
+  .ending-title { font-size: 54rpx; }
+  .survival-days { margin-top: 12rpx; }
+  .ending-copy { padding: 14rpx 18rpx; }
+  .attribute-panel { margin-top: 12rpx; padding: 15rpx 18rpx; }
+  .attribute-row + .attribute-row { margin-top: 9rpx; }
+  .system-note { margin: 8rpx 0; }
+  .result-actions { margin-top: 4rpx; }
+}

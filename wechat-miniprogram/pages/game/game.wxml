@@ -1,0 +1,30 @@
+<view class="page game-page">
+  <view class="game-topbar">
+    <view class="back-button" bindtap="onPrevious">‹ 上一天</view>
+    <view class="progress-meta">
+      <view class="day-readout"><text class="day-number">第 {{dayLabel}} 天</text><text class="mono">DAY {{dayLabel}} / 15</text></view>
+      <text class="progress-percent">{{percent}}%</text>
+    </view>
+    <view class="music-toggle game-music" bindtap="onToggleMusic">{{musicEnabled ? "音乐 开" : "音乐 关"}}</view>
+    <view class="progress-track"><view style="width: {{percent}}%;"></view></view>
+  </view>
+
+  <view class="feedback card">
+    <view class="feedback-label">上一选择 <text class="mono">LAST ACTION</text></view>
+    <view class="feedback-text">{{feedback}}</view>
+  </view>
+
+  <view class="day-title">第 {{question.day}} 天</view>
+  <view class="story card">
+    <view class="scene">{{question.scene}}</view>
+    <view class="prompt">{{question.prompt}}</view>
+  </view>
+
+  <view class="option-list">
+    <button wx:for="{{options}}" wx:key="index" class="option-button {{selected === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="onChoose">
+      <text class="option-index">0{{index + 1}}</text>
+      <text class="option-text">{{item.text}}</text>
+      <text class="option-arrow">↗</text>
+    </button>
+  </view>
+</view>
