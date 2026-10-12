@@ -1,7 +1,7 @@
 {
   "description": "Apocalypse Survival Test 原生微信小程序",
   "packOptions": {
-    "ignore": [],
+    "ignore": [{ "type": "folder", "value": "tests" }],
     "include": []
   },
   "setting": {

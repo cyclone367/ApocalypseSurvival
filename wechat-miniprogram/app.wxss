@@ -1,7 +1,7 @@
 page {
   min-height: 100%;
-  background: #111412;
-  color: #e3e1d8;
+  background: #e7e1d3;
+  color: #303b33;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
@@ -30,7 +30,7 @@ button::after {
 .brand-row {
   display: flex;
   align-items: center;
-  color: #e0ded3;
+  color: #3c483b;
   font-size: 26rpx;
 }
 
@@ -39,11 +39,11 @@ button::after {
   height: 12rpx;
   margin-right: 14rpx;
   border-radius: 50%;
-  background: #83aaa0;
+  background: #62816b;
 }
 
 .brand-en, .mono {
-  color: #858a7d;
+  color: #687063;
   font-family: monospace;
   font-size: 19rpx;
   letter-spacing: 2rpx;
@@ -52,24 +52,24 @@ button::after {
 .music-toggle {
   margin-left: auto;
   padding: 10rpx 14rpx;
-  border: 1rpx solid #394137;
-  color: #c3aa76;
+  border: 1rpx solid #b6bcaa;
+  color: #826a41;
   font-size: 22rpx;
   line-height: 1.4;
-  background: #191d19;
+  background: #eee9dc;
 }
 
 .primary-button, .secondary-button, .option-button {
   width: 100%;
-  border: 1rpx solid #394137;
+  border: 1rpx solid #b6bcaa;
   text-align: left;
 }
 
 .primary-button {
   min-height: 112rpx;
   padding: 0 32rpx;
-  color: #181710;
-  background: #c3aa76;
+  color: #f3eedf;
+  background: #4d6352;
   font-size: 34rpx;
   font-weight: 700;
   display: flex;
@@ -80,17 +80,17 @@ button::after {
 .secondary-button {
   min-height: 92rpx;
   padding: 0 28rpx;
-  color: #deddd3;
-  background: #191d19;
+  color: #3c483b;
+  background: #d7d9c8;
   font-size: 30rpx;
   text-align: center;
 }
 
 .card {
-  border: 1rpx solid #394137;
-  background: #191d19;
+  border: 1rpx solid #b6bcaa;
+  background: #eee9dc;
 }
 
 .muted {
-  color: #b0b2a5;
+  color: #5d665c;
 }

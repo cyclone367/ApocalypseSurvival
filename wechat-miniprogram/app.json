@@ -6,10 +6,10 @@
   ],
   "window": {
     "navigationBarTitleText": "末日来了，你能撑到第几天？",
-    "navigationBarBackgroundColor": "#111412",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#111412",
-    "backgroundTextStyle": "light"
+    "navigationBarBackgroundColor": "#e7e1d3",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#e7e1d3",
+    "backgroundTextStyle": "dark"
   },
   "style": "v2",
   "permission": {

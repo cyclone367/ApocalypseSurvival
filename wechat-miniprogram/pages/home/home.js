@@ -29,14 +29,15 @@ Page({
     const app = getApp();
     const enabled = !app.globalData.musicEnabled;
     app.setMusicEnabled(enabled);
-    this.setData({ musicEnabled: enabled });
+    if (enabled) app.ensureMusicPlaying();
+    this.setData({ musicEnabled: app.globalData.musicEnabled });
   },
 
   onStart() {
     const app = getApp();
     const resumeTarget = getResumeTarget(app.globalData.run, questions.length);
     if (!resumeTarget) app.createRun();
-    if (app.globalData.musicEnabled) app.playMusic();
+    app.ensureMusicPlaying();
     wx.navigateTo({ url: resumeTarget === "result" ? "/pages/result/result" : "/pages/game/game" });
   }
 });

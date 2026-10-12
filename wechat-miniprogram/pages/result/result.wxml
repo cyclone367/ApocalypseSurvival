@@ -18,7 +18,7 @@
     <view class="panel-title">四维记录 <text class="mono">SURVIVAL PROFILE</text></view>
     <view wx:for="{{attributes}}" wx:key="key" class="attribute-row">
       <view class="attribute-label"><text>{{item.label}}</text><text>{{item.value}}</text></view>
-      <view class="attribute-track"><view style="width: {{item.value / 45 * 100}}%;"></view></view>
+      <view class="attribute-track"><view style="width: {{item.percent}}%;"></view></view>
     </view>
   </view>
 
@@ -31,6 +31,11 @@
     <button class="primary-button" bindtap="onGenerateCard" loading="{{drawingCard}}" disabled="{{drawingCard}}">生成分享卡片 <text>↗</text></button>
     <button class="secondary-button" open-type="share">分享给好友 <text>↗</text></button>
     <button class="restart-button" bindtap="onRestart">重新开始 <text>↻</text></button>
+  </view>
+
+  <view class="music-credit">
+    <view>背景音乐：《Snowland Town》— Matthew Pablo</view>
+    <view>许可：CC BY 3.0</view>
   </view>
 
   <canvas wx:if="{{drawingCard}}" type="2d" id="resultCard" canvas-id="resultCard" class="result-canvas" width="750" height="1000"></canvas>

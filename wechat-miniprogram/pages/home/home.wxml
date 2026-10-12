@@ -2,7 +2,7 @@
   <view class="brand-row">
     <view class="brand-dot"></view>
     <view>末日生存终端 <text class="brand-en">SURVIVAL TERMINAL</text></view>
-    <button class="music-toggle" bindtap="onToggleMusic">{{musicEnabled ? "音乐 开" : "音乐 关"}}</button>
+    <button class="music-toggle home-music" bindtap="onToggleMusic">{{musicEnabled ? "音乐 开" : "音乐 关"}}</button>
   </view>
 
   <view class="hero">
