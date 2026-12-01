@@ -1,7 +1,13 @@
 {
   "description": "Apocalypse Survival Test 原生微信小程序",
   "packOptions": {
-    "ignore": [{ "type": "folder", "value": "tests" }],
+    "ignore": [
+      { "type": "folder", "value": "tests" },
+      { "type": "file", "value": "README.md" },
+      { "type": "file", "value": "package.json" },
+      { "type": "file", "value": "project.private.config.json" },
+      { "type": "file", "value": "utils/journal.js" }
+    ],
     "include": []
   },
   "setting": {
@@ -13,7 +19,7 @@
     "compileHotReLoad": true,
     "compileWorklet": false,
     "uglifyFileName": false,
-    "uploadWithSourceMap": true,
+    "uploadWithSourceMap": false,
     "packNpmManually": false,
     "packNpmRelationList": [],
     "minifyWXSS": true,

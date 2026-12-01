@@ -1,11 +1,12 @@
 {
   "pages": [
+    "pages/journal/journal",
     "pages/home/home",
     "pages/game/game",
     "pages/result/result"
   ],
   "window": {
-    "navigationBarTitleText": "末日来了，你能撑到第几天？",
+    "navigationBarTitleText": "末日生存日志",
     "navigationBarBackgroundColor": "#e7e1d3",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#e7e1d3",

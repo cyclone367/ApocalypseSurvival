@@ -1,268 +1,56 @@
-import "./style.css";
-import { questions } from "./questions.js";
-import { results } from "./results.js";
-import { ATTRIBUTES, calculateScores, getEnding, getProgress, getSurvivalDays } from "./scoring.js";
-import { recordChoice, resetRun } from "./game-flow.js";
-import { buildShareData, copyText, formatShareText } from "./share.js";
-import { canvasToPngBlob, canvasToPngDataUrl, createResultFilename, createShareCardCanvas } from "./share-card.js";
-
-const attributeLabels = {
-  survival: "生存",
-  social: "社交",
-  sanity: "理智",
-  chaos: "混乱"
+import './style.css';
+import game from '../wechat-miniprogram/utils/journal.js';
+import art1 from '../wechat-miniprogram/assets/scenes/stage-1.jpg?inline';
+import art2 from '../wechat-miniprogram/assets/scenes/stage-2.jpg?inline';
+import art3 from '../wechat-miniprogram/assets/scenes/stage-3.jpg?inline';
+import art4 from '../wechat-miniprogram/assets/scenes/stage-4.jpg?inline';
+import sound from '../wechat-miniprogram/assets/audio/background.mp3?inline';
+const art=[art1,art2,art3,art4],root=document.querySelector('#app'),audio=new Audio(sound);
+audio.loop=true; audio.volume=.28;
+const key='apocalypse.journal.v2';
+let run,screen='home',details=false,music=true,warning='';
+function read(k){try{return localStorage.getItem(k)}catch{return null}}
+function write(k,v){try{localStorage.setItem(k,v)}catch{warning='设备无法存档，本次仍可继续。'}}
+try{if(read(key))run=game.restore(JSON.parse(read(key)))}catch{warning='旧记录无法读取，可以重新开始。'}
+music=read('journal.music')!=='off';
+function play(){if(music)audio.play().catch(()=>{});else audio.pause();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();else if(screen!=='home')play()});
+function button(action,label,kind=''){return '<button class="'+kind+'" data-act="'+action+'">'+label+'</button>'}
+const stage=d=>art[d<=3?0:d<=7?1:d<=11?2:3];
+function render(){
+ let html='';
+ if(screen==='home'){
+ html='<section class="cover"><img alt="" src="'+art1+'"><div class="covertext"><h1>末日生存日志</h1><p>河水还在涨。天亮以前，找条出城的路。</p>'+button('new','开始游戏','primary')+(run?button('resume',run.end?'查看上次结局':'继续游戏 · 第 '+run.day+' 天'):'')+button('music','音乐'+(music?'开':'关'),'quiet')+'</div></section>';
+ }else if(!run.end){
+ const e=game.event(run),prev=run.history.at(-1);
+ html='<header>'+button('home','‹ 封面','quiet')+'<span>第 '+run.day+' 天 · '+e.place+'</span>'+button('pack','背包','quiet')+'</header><img class="strip" src="'+stage(run.day)+'" alt=""><article>'+(prev?'<small>'+prev.note+'</small>':'')+'<h2>'+e.title+'</h2><p>'+e.body+'</p>'+(details?'<aside>生存（口粮） '+run.water+'　社交 '+run.social+'　理智 '+run.sanity+'　混乱 '+run.chaos+'<br>'+game.inventory(run)+'</aside>':'')+(run.water<=2?'<small class="risk">口粮剩 '+run.water+' 份，耗尽后须停下来找补给。</small>':'')+'<div>'+e.options.map(o=>button('pick:'+o.id,o.text)).join('')+'</div>'+(prev?button('back','撤回上一步','quiet'):'')+'</article>';
+ }else{
+ const result=game.summary(run);
+ html='<img class="strip endart" src="'+stage(run.day)+'" alt=""><article><small>第 '+run.day+' 天 · '+(result.hidden?'隐藏日志':'日志终章')+'</small><h1>'+result.title+'</h1><p>'+result.body+'</p><ol>'+result.entries.map(h=>'<li>第 '+h.day+' 天　'+h.note+'</li>').join('')+'</ol>'+button('share','生成战报','primary')+button('copy','复制文字战报')+button('home','回封面')+'<div id="poster"></div><footer>音乐《Snowland Town》 · Matthew Pablo · CC BY 3.0</footer></article>';
+ }
+ root.innerHTML=html+(warning?'<aside>'+warning+'</aside>':'');window.scrollTo(0,0);
+}
+async function poster(){
+ const s=game.summary(run),c=document.createElement('canvas');c.width=720;c.height=840;
+ const ctx=c.getContext('2d'),im=new Image();im.src=stage(run.day);await im.decode();
+ ctx.fillStyle='#18231f';ctx.fillRect(0,0,720,840);ctx.drawImage(im,0,0,720,330);
+ ctx.fillStyle='#e7d9b8';ctx.font='28px sans-serif';ctx.fillText('末日生存日志',42,390);ctx.font='bold 48px serif';ctx.fillText(s.title,42,474);
+ ctx.font='28px sans-serif';ctx.fillText('第 '+run.day+' 天',42,538);let y=610;
+ for(const entry of s.entries){ctx.font='24px sans-serif';ctx.fillText(entry.text,42,y,635);y+=54;}
+ const a=document.createElement('a');a.href=c.toDataURL();a.download=s.title+'.png';a.textContent='保存战报图片';const preview=new Image();preview.src=a.href;preview.alt='结局战报';document.querySelector('#poster').replaceChildren(preview,a);preview.scrollIntoView();
+}
+root.onclick=async e=>{
+ const a=e.target.closest('button')?.dataset.act;if(!a)return;
+ if(a==='music'){music=!music;write('journal.music',music?'on':'off');play();}
+ if(a==='new'){if(run&&!run.end&&!confirm('开始新日志会替换这次进度。继续吗？'))return;const fixed=new URLSearchParams(location.hash.slice(1)).get('seed');run=game.fresh(fixed!==null&&/^\d{1,10}$/.test(fixed)?Number(fixed):Math.floor(Math.random()*4294967296));screen='game';details=false;play();}
+ if(a==='resume'){screen='game';play();}
+ if(a==='home'){screen='home';details=false;}
+ if(a==='pack')details=!details;
+ if(a.startsWith('pick:')){run=game.step(run,a.slice(5));details=false;}
+ if(a==='back'){const data=game.save(run);data.path.pop();run=game.restore(data);}
+ if(a==='copy'){const r=game.summary(run);const msg='《末日生存日志》第 '+run.day+' 天 · '+r.title+'\n'+r.entries.map(h=>h.note).join('\n');try{await navigator.clipboard.writeText(msg);warning='文字战报已复制。'}catch{prompt('复制这段战报',msg)}render();return;}
+ if(a==='share'){try{await poster()}catch{warning='图片未生成，请再试一次。';render()}return;}
+ if(run)write(key,JSON.stringify(game.save(run)));render();
 };
-const app = document.querySelector("#app");
-const state = { screen: "home", current: 0, answers: Array(questions.length).fill(null), feedback: "" };
-let currentShareData;
-const resultEntries = Object.values(results);
-const hiddenEndingCount = resultEntries.filter((ending) => ending.subtitle.startsWith("隐藏彩蛋")).length;
-const standardEndingCount = resultEntries.length - hiddenEndingCount;
+render();
 
-function shell(content, extraClass = "") {
-  app.innerHTML = `<main class="phone ${extraClass}">${content}</main>`;
-  requestAnimationFrame(() => app.querySelector(".screen")?.classList.add("is-visible"));
-}
-
-function topbar() {
-  const progress = getProgress(state.answers, questions.length);
-  const day = String(state.current + 1).padStart(2, "0");
-  return `<header class="game-topbar">
-    <button class="icon-button" data-action="back" aria-label="返回上一题" ${state.current === 0 ? "disabled" : ""}>←</button>
-    <div class="progress-copy"><span class="day-progress-label">第 ${day} 天 <small>DAY ${day}</small><i>/ 15</i></span><span>${progress.percent}%</span></div>
-    <div class="progress-track"><span style="width:${progress.percent}%"></span></div>
-  </header>`;
-}
-
-function feedbackPanel() {
-  const feedback = state.feedback || "暂无上一选择";
-  return `<div class="feedback ${state.feedback ? "" : "is-empty"}" role="status"><span class="feedback-label">上一选择 <small>LAST ACTION</small></span><span class="feedback-text">${feedback}</span></div>`;
-}
-
-function renderHome() {
-  state.screen = "home";
-  shell(`<section class="screen home-screen">
-    <div class="brand-row"><span class="status-dot"></span><span>末日生存终端 <small>SURVIVAL TERMINAL</small></span><span class="build-tag">v.01</span></div>
-    <div class="home-hero">
-      <p class="eyebrow">紧急记录 <small>/ EMERGENCY LOG · 06:17</small></p>
-      <div class="alert-mark"><span class="alert-indicator"></span><span>信号中断</span><small>SIGNAL LOST</small></div>
-      <div class="home-title" aria-label="如果末日今晚开始，你能活过第几天？">
-        <p class="home-title-kicker">如果末日今晚开始 <small>EMERGENCY SCENARIO</small></p>
-        <h1>你能活过</h1>
-        <p class="home-title-anchor">第几天<span>?</span></p>
-      </div>
-      <p class="intro-copy">15 天，15 个选择。没有标准答案，只有你的生存方式。</p>
-    </div>
-    <section class="home-brief" aria-label="生存简报">
-      <div class="home-brief-heading">生存简报 <small>SYSTEM BRIEF</small></div>
-      <dl>
-        <div><dt>通讯</dt><dd>中断</dd></div>
-        <div><dt>物资</dt><dd>有限</dd></div>
-        <div><dt>目标</dt><dd>撑过 15 天</dd></div>
-      </dl>
-    </section>
-    <div class="home-meta"><span><b>${questions.length}</b> 天</span><span><b>${String(standardEndingCount).padStart(2, "0")}</b> 结局</span><span><b>${String(hiddenEndingCount).padStart(2, "0")}</b> 彩蛋</span></div>
-    <p class="home-share-hint">${standardEndingCount} 种结局 · ${hiddenEndingCount} 个隐藏彩蛋 · 约 2 分钟</p>
-    <button class="primary-button" data-action="start">开始生存 <span>↗</span></button>
-    <p class="home-footnote">离线体验 · 结果只保存在此页面</p>
-  </section>`);
-}
-
-function renderIntro() {
-  state.screen = "intro";
-  shell(`<section class="screen intro-screen">
-    <div class="brand-row"><span class="status-dot"></span><span>现场简报 <small>FIELD REPORT</small></span><span class="build-tag">00:00</span></div>
-    <div class="intro-content">
-      <p class="eyebrow">开场记录 / DAY 00</p>
-      <h2>信号中断。<br /><em>请保持冷静。</em></h2>
-      <div class="log-card"><span class="log-index">LOG_0001</span><p>城市网络在凌晨 06:17 全面中断。你暂时安全，手边有一些物资，窗外的情况仍不明。</p><p>接下来的十五天，每个决定都会留下痕迹。谨慎、信任、判断，或者一点点混乱——都会成为你的生存日志。</p></div>
-      <div class="brief-note"><span>▸</span> 选择后会显示即时反馈；可返回上一天修改决定。</div>
-    </div>
-    <button class="primary-button" data-action="begin">进入第 1 天 <span>↗</span></button>
-  </section>`);
-}
-
-function renderQuestion() {
-  state.screen = "game";
-  const question = questions[state.current];
-  const selected = state.answers[state.current];
-  shell(`${topbar()}${feedbackPanel()}<section class="screen question-screen">
-    <div class="day-heading"><p class="eyebrow">生存日志 <small>/ DAY ${String(question.day).padStart(2, "0")}</small></p><h1>第 ${question.day} 天</h1></div>
-    <div class="story-card"><span class="card-label">现场记录 <span>● LIVE</span></span><p>${question.scene}</p><h2>${question.prompt}</h2></div>
-    <div class="option-list">${question.options.map((option, index) => `<button class="option-button ${selected === index ? "is-selected" : ""}" data-option="${index}"><span class="option-index">0${index + 1}</span><span>${option.text}</span><span class="option-arrow">↗</span></button>`).join("")}</div>
-    <div class="question-footer"><span>选择你的行动</span><button data-action="prev" ${state.current === 0 ? "disabled" : ""}>← 上一天</button></div>
-  </section>`, "game-shell");
-  app.querySelectorAll("[data-option]").forEach((button) => button.addEventListener("click", () => choose(Number(button.dataset.option))));
-}
-
-function choose(optionIndex) {
-  const choice = recordChoice(state.answers, state.current, optionIndex, questions);
-  state.answers = choice.answers;
-  state.feedback = choice.feedback;
-  if (choice.isComplete) {
-    renderResult();
-  } else {
-    state.current = choice.nextIndex;
-    renderQuestion();
-  }
-}
-
-function renderResult() {
-  state.screen = "result";
-  const scores = calculateScores(state.answers, questions);
-  const ending = getEnding(scores);
-  const days = getSurvivalDays(state.answers);
-  const [endingType, endingCategory] = ending.subtitle.split(" · ");
-  currentShareData = buildShareData(ending, scores, days);
-  shell(`<section class="screen result-screen">
-    <div class="brand-row"><span class="status-dot"></span><span>最终报告 <small>FINAL REPORT</small></span><span class="build-tag">第 ${String(days).padStart(2, "0")} 天</span></div>
-    <div class="result-heading"><p class="ending-type">${endingType}</p><h1>${ending.title}</h1><p class="ending-category">${endingCategory}</p><p class="days-survived">生存天数：<strong>${days}</strong><span> / 15</span></p></div>
-    <div class="result-copy">${ending.copy}</div>
-    <div class="attribute-panel"><div class="panel-title"><span class="panel-title-primary">四维记录</span><span class="panel-title-en">SURVIVAL PROFILE</span></div>
-      ${ATTRIBUTES.map((key) => `<div class="attribute-row"><div><span>${attributeLabels[key]}</span><b>${scores[key]}</b></div><div class="attribute-track"><span class="attr-${key}" style="width:${Math.min(100, Math.max(4, (scores[key] / 45) * 100))}%"></span></div></div>`).join("")}
-    </div>
-    <div class="system-note"><span class="note-icon">⌁</span><p><b>系统评价</b>${ending.evaluation}</p></div>
-    <div class="result-actions">
-      <button class="primary-button" data-action="save">生成分享卡片 <span>↗</span></button>
-      <button class="secondary-button" data-action="copy">复制文字战报 <span>⧉</span></button>
-      <button class="secondary-button" data-action="restart">重新开始 <span>↻</span></button>
-    </div>
-    <p class="save-hint" id="share-status" role="status" aria-live="polite"></p>
-  </section>`, "result-shell");
-}
-
-async function saveResultCard() {
-  const hint = app.querySelector("#share-status");
-  let imageUrl;
-  try {
-    const canvas = createShareCardCanvas(currentShareData);
-    const blob = await canvasToPngBlob(canvas);
-    const filename = createResultFilename(currentShareData.endingTitle);
-    const file = typeof File === "function"
-      ? new File([blob], filename, { type: "image/png" })
-      : null;
-    const isWeChat = /MicroMessenger/i.test(navigator.userAgent || "");
-    const imageSrc = isWeChat ? canvasToPngDataUrl(canvas) : URL.createObjectURL(blob);
-    if (!isWeChat) imageUrl = imageSrc;
-    await preloadShareImage(imageSrc);
-    showSharePreview({ imageSrc, imageUrl, filename, file });
-    if (hint) hint.textContent = "分享卡片已生成";
-  } catch (error) {
-    if (imageUrl) URL.revokeObjectURL(imageUrl);
-    console.error("Could not generate or save the result card.", error);
-    if (hint) hint.textContent = "卡片生成失败，请稍后重试";
-  }
-}
-
-async function preloadShareImage(src) {
-  const image = new Image();
-  image.src = src;
-  if (typeof image.decode === "function") {
-    await image.decode();
-    return;
-  }
-  await new Promise((resolve, reject) => {
-    image.onload = resolve;
-    image.onerror = () => reject(new Error("The result card image could not be loaded."));
-  });
-}
-
-function showSharePreview({ imageSrc, imageUrl, filename, file }) {
-  closeSharePreview();
-  const supportsShare = Boolean(file && navigator.share);
-  const isWeChat = /MicroMessenger/i.test(navigator.userAgent || "");
-  const instructions = isWeChat
-    ? `<p class="share-preview-main-instruction">可尝试长按图片保存到手机</p><p class="share-preview-secondary-instruction">不同微信版本支持情况可能不同，也可使用右上角 ··· 分享给朋友</p>`
-    : `<p class="share-preview-main-instruction">长按图片保存到相册</p>`;
-  const modal = document.createElement("div");
-  modal.className = "share-preview";
-  modal.dataset.sharePreview = "true";
-  modal.innerHTML = `<section class="share-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="share-preview-title">
-    <header class="share-preview-header">
-      <div><h2 id="share-preview-title">结果卡片</h2>${instructions}<small>PNG IMAGE · 1080 × 1440</small></div>
-      <button class="share-preview-close" type="button" aria-label="关闭预览">×</button>
-    </header>
-    <div class="share-preview-content"><img src="${imageSrc}" alt="${currentShareData.endingTitle} · 生存结果分享卡片" /></div>
-    <footer class="share-preview-actions">
-      ${supportsShare ? `<button class="primary-button" type="button" data-preview-action="share">分享 <span>↗</span></button>` : ""}
-      ${isWeChat ? "" : `<a class="secondary-button" href="${imageUrl}" download="${filename}" data-preview-action="download">下载图片 <span>↓</span></a>`}
-    </footer>
-  </section>`;
-  document.body.appendChild(modal);
-  document.body.classList.add("share-preview-open");
-
-  const close = () => closeSharePreview();
-  modal.querySelector(".share-preview-close").addEventListener("click", close);
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) close();
-  });
-  modal.querySelector('[data-preview-action="share"]')?.addEventListener("click", async () => {
-    const status = app.querySelector("#share-status");
-    try {
-      await navigator.share({ files: [file], title: currentShareData.endingTitle });
-      if (status) status.textContent = "结果卡片已分享";
-    } catch (error) {
-      if (error.name === "AbortError") {
-        if (status) status.textContent = "已取消分享";
-      } else {
-        console.error("Could not share the result card.", error);
-        if (status) status.textContent = "暂时无法分享，请长按图片保存";
-      }
-    }
-  });
-  modal.querySelector('[data-preview-action="download"]')?.addEventListener("click", () => {
-    const status = app.querySelector("#share-status");
-    if (status) status.textContent = "正在下载结果卡片";
-  });
-  document.addEventListener("keydown", handleSharePreviewKeydown);
-}
-
-function handleSharePreviewKeydown(event) {
-  if (event.key === "Escape") closeSharePreview();
-}
-
-function closeSharePreview() {
-  const modal = document.querySelector("[data-share-preview]");
-  if (!modal) return;
-  modal.remove();
-  document.body.classList.remove("share-preview-open");
-  document.removeEventListener("keydown", handleSharePreviewKeydown);
-  const imageSrc = modal.querySelector("img")?.src;
-  if (imageSrc?.startsWith("blob:")) URL.revokeObjectURL(imageSrc);
-}
-
-async function copyResult() {
-  const hint = app.querySelector("#share-status");
-  try {
-    await copyText(formatShareText(currentShareData));
-    if (hint) hint.textContent = "文字战报已复制";
-  } catch (error) {
-    console.error("Could not copy the result text.", error);
-    if (hint) hint.textContent = "复制失败，请检查浏览器权限";
-  }
-}
-
-app.addEventListener("click", (event) => {
-  const action = event.target.closest("[data-action]")?.dataset.action;
-  if (!action) return;
-  if (action === "start") renderIntro();
-  if (action === "begin") {
-    resetRun(state, questions.length);
-    renderQuestion();
-  }
-  if (action === "back" || action === "prev") {
-    if (state.current > 0) {
-      state.current -= 1;
-      renderQuestion();
-    }
-  }
-  if (action === "restart") {
-    resetRun(state, questions.length);
-    currentShareData = undefined;
-    renderHome();
-  }
-  if (action === "save") void saveResultCard();
-  if (action === "copy") void copyResult();
-});
-
-renderHome();

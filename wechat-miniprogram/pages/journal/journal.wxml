@@ -1,0 +1,29 @@
+<view wx:if="{{screen==='home'}}" class="cover"><image class="coverimg" src="/assets/scenes/stage-1.jpg" mode="aspectFill"/><view class="shade"></view><view class="covertext"><view class="name">末日生存日志</view><text>水涨到楼下了。沿北街走，看看哪儿还能过河。</text><text wx:if="{{replay}}" class="sub">这次试玩不会覆盖存档</text><button class="main" bindtap="begin">开始游戏</button><button class="continue" disabled="{{!canResume}}" bindtap="resume">{{continueText}}</button><button class="quiet" bindtap="toggle">音乐{{musicEnabled?'已开':'已关'}}</button></view></view>
+<view wx:elif="{{!ended}}"><view class="bar"><button class="return" bindtap="home">返回封面</button><text>第 {{day}} 天 · {{place}}</text><button bindtap="pack">背包</button></view><image class="strip" src="{{illustration}}" mode="aspectFill"/><view class="paper"><text wx:if="{{note}}" class="sub">{{note}}</text><view class="title">{{title}}</view><view>{{body}}</view><view wx:if="{{pack}}" class="info"><view>{{status}}</view><view>{{inventory}}</view><view wx:if="{{lastCost}}">上一步：{{lastCost}}</view></view><view wx:if="{{water<=2}}" class="risk">补给剩 {{water}} 份，耗尽后须停下来找补给。</view><view class="choices"><button wx:for="{{options}}" wx:key="id" data-id="{{item.id}}" data-turn="{{turn}}" bindtap="pick"><text>{{item.text}}</text><text class="cost" wx:if="{{item.hint}}">{{item.hint}}</text></button></view><button wx:if="{{turn}}" class="quiet" bindtap="back">撤回上一步</button></view></view>
+<view wx:else class="ending-page">
+  <image class="strip" src="{{illustration}}" mode="aspectFill"/>
+  <view class="paper ending-paper">
+    <view class="end-meta">第 {{day}} 天 · {{result.kind}}</view>
+    <view class="title">{{result.title}}</view>
+    <text class="assessment grade-{{result.grade}}">{{result.assessment}}</text>
+    <view class="end-lead">{{result.headline}}</view>
+    <view class="narrative">{{result.body}}</view>
+    <view wx:if="{{result.disposition}}" class="narrative">{{result.disposition}}</view>
+    <view class="narrative">{{result.familyStatus}}</view>
+    <view class="memories">
+      <view class="end-heading">一路上的决定</view>
+      <view class="memory" wx:for="{{result.entries}}" wx:key="id">
+        <text class="memory-day">第 {{item.day}} 天</text><text>{{item.text}}</text>
+      </view>
+    </view>
+    <view class="end-actions">
+      <button class="main" bindtap="card">生成战报</button>
+      <button open-type="share">分享给好友</button>
+      <button class="return" bindtap="home">返回封面</button>
+      <button class="restart" bindtap="begin">重新开始游戏</button>
+    </view>
+    <view class="sub credit">音乐《Snowland Town》 · Matthew Pablo · CC BY 3.0</view>
+  </view>
+  <canvas id="poster" type="2d" style="position:fixed;left:-999px;width:360px;height:480px"/>
+</view>
+
